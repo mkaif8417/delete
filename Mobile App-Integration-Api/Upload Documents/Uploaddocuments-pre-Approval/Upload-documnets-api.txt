@@ -1,0 +1,126 @@
+
+        [HttpGet("Hos_Scheme_Scandocs_others_Upload_PL")]
+        public IActionResult Hos_Scheme_Scandocs_others_PL(string BenRegNo, string kon)
+        {
+            try
+            {
+                string ApplicantName = "";
+                List<DynamicControl> controls = null;
+
+                year = samp.getyears(kon);
+
+                //string yearcd = cxt.GetYearCodeByRegno(BenRegNo);
+                string yearcd = (((DateTime.Now.Month <= 3 ? DateTime.Now.Year - 1 : DateTime.Now.Year) % 100)).ToString(); ;
+                DataRow[] YearRows = year.Select($"year_code = '{yearcd}'");
+                var SelYear = YearRows.Select(row => new { YearValue = row["year_desc"] }).ToList();
+
+                string finYear = SelYear[0].YearValue.ToString();
+
+
+               string tabname = cxt.tablename_by_regno(BenRegNo);
+                string tabnamesch = cxt.tableSchname_by_regno(BenRegNo);
+
+                DataTable bdt = bdata.getbenidatasch(BenRegNo, tabname, tabnamesch, kon);
+
+                DataTable dt1 = bdata.getackdatacomp(BenRegNo, tabnamesch, yearcd, kon);
+
+
+                if (bdt.Rows.Count > 0)
+                {
+                    ApplicantName = bdt.Rows[0]["applicant_name"].ToString();
+                    try
+                    {
+                        string compCd = dt1.Rows[0]["comp"].ToString();
+                        controls = cxt.CreateDynamicControlsf(BenRegNo, yearcd, compCd, kon);
+                    }
+                    catch
+                    {
+
+                    }
+                }
+                else { bdt = bdata.getbenidatasch(BenRegNo, tabname, kon); }
+
+                if (dt1 != null)
+                {
+                    return Ok(new
+                    {
+                        applicantname = ApplicantName,
+                        Controls = controls,
+                        data = StaticFunctions.ConvertDataTableToList(dt1),
+                        finYear = finYear
+                    });
+                }
+
+                return BadRequest(new { Message = "Try again Later" });
+
+            }
+            catch (Exception)
+            {
+                return BadRequest(new { Message = "Internal Error Occured" });
+            }
+        }
+
+
+        [HttpGet("Hos_Scheme_Scandocs_others_Upload_PLch")]
+        public IActionResult Hos_Scheme_Scandocs_others_PLch(string BenRegNo, string kon,string comp)
+        {
+            try
+            {
+                string ApplicantName = "";
+                List<DynamicControl> controls = null;
+
+                year = samp.getyears(kon);
+
+                //  string yearcd = cxt.GetYearCodeByRegno(BenRegNo);
+                string yearcd = (((DateTime.Now.Month <= 3 ? DateTime.Now.Year - 1 : DateTime.Now.Year) % 100)).ToString(); ;
+
+                DataRow[] YearRows = year.Select($"year_code = '{yearcd}'");
+                var SelYear = YearRows.Select(row => new { YearValue = row["year_desc"] }).ToList();
+
+                string finYear = SelYear[0].YearValue.ToString();
+
+
+                string tabname = cxt.tablename_by_regno(BenRegNo);
+                string tabnamesch = cxt.tableSchname_by_regno(BenRegNo);
+
+                DataTable bdt = bdata.getbenidatasch(BenRegNo, tabname, tabnamesch, kon);
+
+                DataTable dt1 = bdata.getackdatacomp(BenRegNo, tabnamesch, yearcd, kon);
+
+
+                if (bdt.Rows.Count > 0)
+                {
+                    ApplicantName = bdt.Rows[0]["applicant_name"].ToString();
+                    try
+                    {
+                        string compCd = comp;
+                        controls = cxt.CreateDynamicControlsf(BenRegNo, yearcd, compCd, kon);
+                    }
+                    catch
+                    {
+
+                    }
+                }
+                else { bdt = bdata.getbenidatasch(BenRegNo, tabname, kon); }
+
+                if (dt1 != null)
+                {
+                    return Ok(new
+                    {
+                        applicantname = ApplicantName,
+                        Controls = controls,
+                        data = StaticFunctions.ConvertDataTableToList(dt1),
+                        finYear = finYear
+                    });
+                }
+
+                return BadRequest(new { Message = "Try again Later" });
+
+            }
+            catch (Exception)
+            {
+                return BadRequest(new { Message = "Internal Error Occured" });
+            }
+        }
+        
+        

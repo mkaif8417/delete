@@ -1,0 +1,274 @@
+       [HttpGet("Hos_Scheme_Scandocs_others_Upload_PL")]
+       public IActionResult Hos_Scheme_Scandocs_others_PL(string BenRegNo, string comp, string kon)
+       {
+           try
+           {
+               string ApplicantName = "";
+               List<DynamicControl> controls = null;
+
+               year = samp.getyears(kon);
+
+               //string yearcd = cxt.GetYearCodeByRegno(BenRegNo);
+               string yearcd = (((DateTime.Now.Month <= 3 ? DateTime.Now.Year - 1 : DateTime.Now.Year) % 100)).ToString(); ;
+
+               DataRow[] YearRows = year.Select($"year_code = '{yearcd}'");
+               var SelYear = YearRows.Select(row => new { YearValue = row["year_desc"] }).ToList();
+
+               string finYear = SelYear[0].YearValue.ToString();
+
+
+               tabname = cxt.tablename_by_regno(BenRegNo);
+               string tabnamesch = cxt.tableSchname_by_regno(BenRegNo);
+
+               bdt = bdata.getbenidatasch(BenRegNo, tabname, tabnamesch, kon);
+
+               DataTable dt1 = bdata.getackdatacomp(BenRegNo, tabnamesch, yearcd, kon);
+
+
+               if (bdt.Rows.Count > 0)
+               {
+                   ApplicantName = bdt.Rows[0]["applicant_name"].ToString();
+                   try
+                   {
+                       string compCd = comp;
+                       controls = cxt.CreateDynamicControls(BenRegNo, yearcd, compCd, kon);
+                   }
+                   catch
+                   {
+
+                   }
+               }
+               else { bdt = bdata.getbenidatasch(BenRegNo, tabname, kon); }
+
+               if (dt1 != null)
+               {
+                   return Ok(new
+                   {
+                       applicantname = ApplicantName,
+                       Controls = controls,
+                       data = StaticFunctions.ConvertDataTableToList(dt1),
+                       finYear = finYear
+                   });
+               }
+
+               return BadRequest(new { Message = "Try again Later" });
+
+           }
+           catch (Exception)
+           {
+               return BadRequest(new { Message = "Internal Error Occured" });
+           }
+       }
+
+
+
+       [HttpGet("Hos_Scheme_Scandocs_others_Upload_PLCL")]
+       public IActionResult Hos_Scheme_Scandocs_others_PLCL(string BenRegNo,string comp, string kon)
+       {
+           try
+           {
+               string ApplicantName = "";
+               List<DynamicControl> controls = null;
+
+               year = samp.getyears(kon);
+
+               // string yearcd = cxt.GetYearCodeByRegno(BenRegNo);
+               string yearcd = (((DateTime.Now.Month <= 3 ? DateTime.Now.Year - 1 : DateTime.Now.Year) % 100)).ToString(); ;
+               DataRow[] YearRows = year.Select($"year_code = '{yearcd}'");
+               var SelYear = YearRows.Select(row => new { YearValue = row["year_desc"] }).ToList();
+
+               string finYear = SelYear[0].YearValue.ToString();
+
+
+               tabname = cxt.tablename_by_regno(BenRegNo);
+               string tabnamesch = cxt.tableSchname_by_regno(BenRegNo);
+
+               bdt = bdata.getbenidatasch(BenRegNo, tabname, tabnamesch, kon);
+
+               DataTable dt1 = bdata.getackdatacomp(BenRegNo, tabnamesch, yearcd, kon);
+
+
+               if (bdt.Rows.Count > 0)
+               {
+                   ApplicantName = bdt.Rows[0]["applicant_name"].ToString();
+                   try
+                   {
+                       string compCd = dt1.Rows[0]["comp"].ToString();
+                       controls = cxt.CreateDynamicControlscl(BenRegNo, yearcd, comp, kon);
+                   }
+                   catch
+                   {
+
+                   }
+               }
+               else { bdt = bdata.getbenidatasch(BenRegNo, tabname, kon); }
+
+               if (dt1 != null)
+               {
+                   return Ok(new
+                   {
+                       applicantname = ApplicantName,
+                       Controls = controls,
+                       data = StaticFunctions.ConvertDataTableToList(dt1),
+                       finYear = finYear
+                   });
+               }
+
+               return BadRequest(new { Message = "Try again Later" });
+
+           }
+           catch (Exception)
+           {
+               return BadRequest(new { Message = "Internal Error Occured" });
+           }
+       }
+
+
+
+       [HttpGet("Hos_Scheme_Scandocs_others_Upload_getschdetails")]
+       public IActionResult Hos_Scheme_Scandocs_others_getschdetails(string BenRegNo, string dcomp, string kon)
+       {
+           try
+           {
+              // string yearcd = cxt.GetYearCodeByRegno(BenRegNo);
+               string yearcd = (((DateTime.Now.Month <= 3 ? DateTime.Now.Year - 1 : DateTime.Now.Year) % 100)).ToString(); ;
+
+               List<DynamicControl> controls = cxt.CreateDynamicControlsForUploadDocs(BenRegNo, yearcd, dcomp, kon);
+
+
+               if (controls != null && controls.Count > 0)
+               {
+                   return Ok(new { Controls = controls });
+               }
+
+               return BadRequest(new { Message = "Try again Later" });
+
+           }
+           catch (Exception)
+           {
+               return BadRequest(new { Message = "Internal Error Occured" });
+           }
+       }
+
+       [HttpPost("Hos_Scheme_Scandocs_others_Upload_uploadAllDocuments")]
+       public async Task<IActionResult> UploadFiles([FromForm] List<IFormFile> files, [FromForm] List<string> fileIds, [FromForm] string regno, [FromForm] string statecd, [FromForm] string distcd, [FromForm] string dcomp, [FromForm] string kon)
+       {
+           const long MaxFileSize1 = 2000000; // 2 MB
+           const long MaxFileSize2 = 500000;  // 500 KB
+
+           // Validate that the number of files matches the number of IDs
+           if (files.Count != fileIds.Count)
+           {
+               return BadRequest(new { Message = "The number of files and IDs must match." });
+           }
+
+           string message = "";
+           string yearcd = cxt.GetYearCodeByRegno(regno);
+
+           for (int i = 0; i < files.Count; i++)
+           {
+               var file = files[i];
+               var fileId = fileIds[i]; // Get the corresponding file ID
+
+               if (file.Length > 0)
+               {
+                   // Check file size based on certain criteria
+                   long maxSize = fileId == "" ? MaxFileSize1 : MaxFileSize2;
+
+                   if (file.Length <= maxSize)
+                   {
+                       using var memoryStream = new MemoryStream();
+                       await file.CopyToAsync(memoryStream);
+                       byte[] imgBinaryData = memoryStream.ToArray();
+
+                       string imgContentType = file.ContentType;
+
+                       bool result = cxt.updateImage_insert_all(statecd, distcd, regno, imgBinaryData, imgContentType, kon, fileId, yearcd, dcomp, "");
+
+                       if (!result)
+                       {
+                           message += $"{file.FileName}: Upload failed.\n";
+                       }
+                   }
+                   else
+                   {
+                       message += $"{file.FileName}: Upload images should be less than or equal to {(maxSize / 1000)} KB.\n";
+                   }
+               }
+           }
+
+           if (string.IsNullOrEmpty(message))
+           {
+               return Ok(new { Message = "Files uploaded successfully." });
+           }
+           else
+           {
+               return BadRequest(new { Message = message });
+           }
+       }
+
+       [HttpPost("Hos_Scheme_Scandocs_others_Upload_uploadAllDocuments_Mobile")]
+       public IActionResult UploadFilesMobile([FromBody] UploadRequestDto request)
+       {
+           const long MaxFileSize1 = 2000000; // 2 MB
+           const long MaxFileSize2 = 500000;  // 500 KB
+
+           string message = "";
+           string yearcd = cxt.GetYearCodeByRegno(request.RegNo);
+
+           foreach (var fileDto in request.Files)
+           {
+               if (string.IsNullOrEmpty(fileDto.Base64Data))
+               {
+                   message += $"{fileDto.FileName}: No data provided.\n";
+                   continue;
+               }
+
+               byte[] fileData;
+               try
+               {
+                   fileData = Convert.FromBase64String(fileDto.Base64Data);
+               }
+               catch
+               {
+                   message += $"{fileDto.FileName}: Invalid base64 data.\n";
+                   continue;
+               }
+
+               long maxSize = string.IsNullOrEmpty(fileDto.FileId) ? MaxFileSize1 : MaxFileSize2;
+
+               if (fileData.Length <= maxSize)
+               {
+                   bool result = cxt.updateImage_insert_all(
+                       request.StateCd,
+                       request.DistCd,
+                       request.RegNo,
+                       fileData,
+                       fileDto.ContentType,
+                       request.Kon,
+                       fileDto.FileId,
+                       yearcd,
+                       request.DComp,
+                       ""
+                   );
+
+                   if (!result)
+                   {
+                       message += $"{fileDto.FileName}: Upload failed.\n";
+                   }
+               }
+               else
+               {
+                   message += $"{fileDto.FileName}: Upload images should be less than or equal to {(maxSize / 1000)} KB.\n";
+               }
+           }
+
+           if (string.IsNullOrEmpty(message))
+           {
+               return Ok(new { Message = "Files uploaded successfully." });
+           }
+           else
+           {
+               return BadRequest(new { Message = message });
+           }
+       }

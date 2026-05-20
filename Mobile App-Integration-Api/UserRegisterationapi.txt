@@ -1,0 +1,249 @@
+ [HttpPost]
+ [Route("[action]")]
+
+ public async Task<IActionResult> UserRegisteration(string kon, Registration farmer)
+
+ {
+     string numberpattern = "^[0-9]+$";
+     string pattren = "^[A-Za-z ]+$";
+     string ifscpatten = "^[A-Za -Z0-9]+$";
+
+     string emailpattren = "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{ 2,4}$";
+
+     //if (string.IsNullOrEmpty(farmer.RegCode) ||
+     //    string.IsNullOrEmpty(farmer.DeptCode) ||
+     //    string.IsNullOrEmpty(farmer.SchemeCode) ||
+     //    string.IsNullOrEmpty(farmer.LevelCode) ||
+     //    string.IsNullOrEmpty(farmer.RoleCode) ||
+     //    string.IsNullOrEmpty(farmer.StateCode) ||
+     //    string.IsNullOrEmpty(farmer.DistrictCode) ||
+     //    string.IsNullOrEmpty(farmer.MandalCode) ||
+     //    string.IsNullOrEmpty(farmer.PanchayatCode) ||
+     //    string.IsNullOrEmpty(farmer.UserCode) ||
+     //    string.IsNullOrEmpty(farmer.UserName) ||
+     //    string.IsNullOrEmpty(farmer.UserNameLl) ||
+     //    string.IsNullOrEmpty(farmer.UserId) ||
+     //    string.IsNullOrEmpty(farmer.Password) ||
+     //    string.IsNullOrEmpty(farmer.OfficeLocation) ||
+     //    string.IsNullOrEmpty(farmer.OfficeLocationLl) ||
+     //    string.IsNullOrEmpty(farmer.PhoneOffice) ||
+     //    string.IsNullOrEmpty(farmer.Mobile) ||
+     //    string.IsNullOrEmpty(farmer.Email) ||
+     //    string.IsNullOrEmpty(farmer.SecurityQuestion) ||
+     //    string.IsNullOrEmpty(farmer.SecurityAnswer) ||
+     //    string.IsNullOrEmpty(farmer.UserName) ||
+     //    string.IsNullOrEmpty(farmer.IpAddress) ||
+     //    string.IsNullOrEmpty(farmer.Date) ||
+     //    string.IsNullOrEmpty(farmer.Time)
+
+
+
+
+     //    //districtmaster.district_name.Length > 76 ||
+     //    //districtmaster.district_name_ll.Length > 100
+
+     //    )
+
+     //{
+
+     //    return BadRequest();
+
+     //}
+
+
+     //if (!Regex.IsMatch(farmer.RegCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.DeptCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.SchemeCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.LevelCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.RoleCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.StateCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.DistrictCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.MandalCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.PanchayatCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.UserCode, numberpattern) ||
+     //    !Regex.IsMatch(farmer.UserName, pattren) ||
+     //    !Regex.IsMatch(farmer.UserNameLl, pattren) ||
+     //    !Regex.IsMatch(farmer.UserId, emailpattren) ||
+     //    !Regex.IsMatch(farmer.Password, numberpattern) ||
+     //    !Regex.IsMatch(farmer.OfficeLocation, pattren) ||
+     //    !Regex.IsMatch(farmer.OfficeLocationLl, pattren) ||
+     //    !Regex.IsMatch(farmer.PhoneOffice, numberpattern) ||
+     //    !Regex.IsMatch(farmer.Mobile, numberpattern) ||
+     //    !Regex.IsMatch(farmer.Email, emailpattren) ||
+     //    !Regex.IsMatch(farmer.SecurityQuestion, pattren) ||
+     //    !Regex.IsMatch(farmer.SecurityAnswer, pattren) ||
+     //    !Regex.IsMatch(farmer.UserId, pattren) ||
+     //    !Regex.IsMatch(farmer.IpAddress, numberpattern) ||
+     //    !Regex.IsMatch(farmer.Date, numberpattern) ||
+     //    !Regex.IsMatch(farmer.Time, numberpattern))
+
+
+
+     ////!Regex.IsMatch(districtmaster.district_name_ll, pattren))
+
+     //{
+
+     //    return BadRequest("Invalid Input");
+     //}
+
+
+
+
+
+     ConnectionOpen(kon);
+
+     SqlDataAdapter da = new SqlDataAdapter();
+
+     SqlCommandBuilder cmdbldr = new SqlCommandBuilder();
+     DataRow rec;
+
+
+     string mail = farmer.Email;
+     string deptcd = farmer.DeptCode;
+     string schemecd = farmer.SchemeCode;
+     string statecd = farmer.StateCode;
+     string distcd = farmer.DistrictCode;
+     string mandalcd = farmer.MandalCode;
+     string levelcd = farmer.LevelCode;
+     string rolecd = farmer.RoleCode;
+     string panchyatcd = farmer.PanchayatCode;
+     string available;
+     //string year1 = Year.Substring(2, 2);
+
+
+     string regcode = "";
+
+
+     available = checkuseroffemail(mail, kon);
+
+
+     if (available == "")
+     {
+
+         string user = checkuseroffa(deptcd, schemecd, levelcd, rolecd, statecd, distcd, mandalcd, kon);
+         if (user != "")
+         {
+             int comcd = Convert.ToInt32(user);
+             comcd = comcd + 1;
+             if (comcd < 10)
+             {
+                 user = "0" + Convert.ToString(comcd);
+             }
+             else
+                 user = Convert.ToString(comcd);
+         }
+         else
+         {
+             user = "01";
+         }
+
+         if (farmer.MandalCode == "0")
+             mandalcd = "00";
+         else
+             mandalcd = farmer.MandalCode;
+
+         if (farmer.PanchayatCode == "0")
+             farmer.PanchayatCode = "00";
+         else
+             panchyatcd = farmer.PanchayatCode;
+
+
+         string random = Convert.ToString(RandomNumber(10, 90));
+
+         farmer.RegCode = farmer.DeptCode + farmer.StateCode + farmer.DistrictCode + farmer.MandalCode + random.ToString();
+         regcode = farmer.RegCode;
+
+
+
+         var userregisteration = new Registration();
+         {
+             userregisteration.UserCode = farmer.UserCode;
+             userregisteration.UserName = farmer.UserName;
+             userregisteration.UserNameLl = farmer.UserNameLl;
+             userregisteration.UserId = farmer.UserId;
+             userregisteration.Password = farmer.Password;
+             userregisteration.OfficeLocation = farmer.OfficeLocation;
+             userregisteration.OfficeLocationLl = farmer.OfficeLocationLl;
+             userregisteration.StateCode = farmer.StateCode;
+             userregisteration.DistrictCode = farmer.DistrictCode;
+             userregisteration.MandalCode = farmer.MandalCode;
+             userregisteration.PanchayatCode = farmer.PanchayatCode;
+             userregisteration.DeptCode = farmer.DeptCode;
+             userregisteration.SchemeCode = farmer.SchemeCode;
+             userregisteration.UserCode = farmer.UserCode;
+             userregisteration.PhoneOffice = farmer.PhoneOffice;
+             userregisteration.Mobile = farmer.Mobile;
+             userregisteration.Email = farmer.Email;
+             userregisteration.SecurityQuestion = farmer.SecurityQuestion;
+             userregisteration.SecurityAnswer = farmer.SecurityAnswer;
+             userregisteration.UserId = farmer.UserId;
+             userregisteration.IpAddress = farmer.IpAddress;
+             userregisteration.Date = DateTime.Now.Date.ToString("dd-MM-yyyy");
+             userregisteration.Time = farmer.Time;
+             userregisteration.RegCode = farmer.DeptCode + farmer.StateCode + farmer.DistrictCode + farmer.MandalCode + random.ToString();
+             regcode = userregisteration.RegCode;
+
+
+
+             //    lstregistrations.Add(userregisteration);
+
+
+             da = new SqlDataAdapter("select reg_code,dept_code,scheme_code,level_code,role_code,state_code,district_code,mandal_code,panchayat_code,user_code,user_name,user_name_ll,user_id,password,office_location,office_location_ll, phone_office,mobile,email, security_question, security_answer,username,ipaddress,date,time from Registration", cons);
+             ds = new DataSet();
+             da.Fill(ds, "register");
+             rec = ds.Tables["register"].NewRow();
+
+             rec["reg_code"] = regcode;
+             rec["dept_code"] = farmer.DeptCode;
+             rec["scheme_code"] = farmer.SchemeCode;
+             rec["level_code"] = farmer.LevelCode;
+             rec["role_code"] = farmer.RoleCode;
+             rec["state_code"] = farmer.StateCode;
+             rec["district_code"] = farmer.DistrictCode;
+             rec["mandal_code"] = farmer.MandalCode;
+             rec["panchayat_code"] = farmer.PanchayatCode;
+             rec["user_code"] = farmer.UserCode;
+             rec["user_name"] = farmer.UserName;
+             rec["user_name_ll"] = farmer.UserNameLl;
+             rec["user_id"] = farmer.UserId;
+             rec["password"] = farmer.Password;
+             rec["office_location"] = farmer.OfficeLocation;
+             rec["office_location_ll"] = farmer.OfficeLocationLl;
+             rec["phone_office"] = farmer.PhoneOffice;
+             rec["mobile"] = farmer.Mobile;
+             rec["email"] = farmer.Email;
+             rec["security_question"] = farmer.SecurityQuestion;
+             rec["security_answer"] = farmer.SecurityAnswer;
+             rec["UserName"] = farmer.UserName;
+             rec["IPAddress"] = farmer.IpAddress;
+             rec["Date"] = DateTime.Now.Date.ToString("dd-MM-yyyy");
+             rec["Time"] = DateTime.Now.ToString("HH:mm:ss");
+
+             ds.Tables["register"].Rows.Add(rec);
+
+             cmdbldr = new SqlCommandBuilder(da);
+             da.Update(ds, "register");
+
+
+
+
+
+         }
+
+
+
+
+
+     }
+
+
+     return Ok(new { regCode = regcode });
+
+
+ }
+
+ private int RandomNumber(int min, int max)
+ {
+     Random random = new Random();
+     return random.Next(min, max);
+ }

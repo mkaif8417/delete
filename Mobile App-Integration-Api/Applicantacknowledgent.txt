@@ -1,0 +1,104 @@
+
+        [HttpGet]
+        [Route("[action]")]
+        public IEnumerable<beneficiaryData> getbeneficiarydetails_schst(string kon, string appl_reg_no, string year)
+        {
+            ConnectionOpen(kon);
+            List<beneficiaryData> lstbendata = new List<beneficiaryData>();
+            string tablename = tablenames(appl_reg_no, year);
+            string tablenamesch = tablenames_sch(appl_reg_no, year);
+            //SqlCommand cmd = new SqlCommand("select bm.applicant_name,bm.swdh_name,bm.Ellection_no,bm.appl_reg_no,c.component_type_name,c.component_name,c.sub_component_name,c.crop_item_name,sch.land_area,sch.survey_no,street_location,l.state_name,l.district_name,l.mandal_name,l.panchayat_name,l.village_name,b.bank_name,br.branch_name,case when sch.objection_check='Y' and sch.counsel_status_blk='R' then 'Objected by Block Officer-'+objection_remarks When sch.counsel_status_blk='R' then 'Rejected by Block Officer' When sch.counsel_status_dis='Y' then 'Approved By District Officer' When sch.counsel_status_blk='Y' then 'Approved by Block Officer'   End status  from " + tablename + " as bm Inner Join bank_master as b on b.bank_code=bm.bank_code inner join branch_master as br on br.bank_code=bm.bank_code and br.branch_code=bm.branch_code and br.district_code=bm.district_code Inner Join " + tablenamesch + " as sch on sch.appl_reg_no=bm.appl_reg_no Inner Join crop_Subsidy as c on c.component_type_code=sch.component_type_code and c.component_code=sch.component_code and c.sub_component_code=sch.sub_component_code and c.crop_item_code=sch.crop_item_code and c.year_code=sch.year_code Inner Join Location as l on l.state_code=bm.state_code and l.district_code=bm.district_code and l.mandal_code=bm.mandal_code and l.panchayat_code=bm.panchayat_code and l.village_code=bm.village_code where bm.appl_reg_no ='" + appl_reg_no + "'", cons);
+            SqlCommand cmd = new SqlCommand("select bm.applicant_name,bm.swdh_name,bm.Ellection_no,bm.appl_reg_no,bm.land_area_own,bm.ll_state_code,bm.ll_district_code,bm.ll_mandal_code,bm.ll_panchayat_code,bm.ll_village_code,bm.category_code,bm.caste_code,bm.appl_type,c.component_type_name,c.component_name,c.sub_component_name,c.crop_item_name,sch.land_area,sch.survey_no,street_location,l.state_name,l.district_name,l.mandal_name,l.panchayat_name,l.village_name,ll.state_name as sll,ll.district_name as dll,ll.mandal_name as mll ,ll.panchayat_name as pll,ll.village_name as vll,b.bank_name,br.branch_name,case when sch.objection_check='Y' and sch.counsel_status_blk='R' then 'Objected by Block Officer-'+objection_remarks When sch.counsel_status_blk='R' then 'Rejected by Block Officer' When sch.counsel_status_dis='Y' then 'Approved By District Officer' When sch.counsel_status_blk='Y' then 'Approved by Block Officer' else 'Under Approval'   End status    from " + tablename + " as bm Inner Join bank_master as b on b.bank_code=bm.bank_code inner join branch_master as br on br.bank_code=bm.bank_code and br.branch_code=bm.branch_code and br.district_code=bm.district_code Inner Join " + tablenamesch + " as sch on sch.appl_reg_no=bm.appl_reg_no Inner Join crop_Subsidy as c on c.component_type_code=sch.component_type_code and c.component_code=sch.component_code and c.sub_component_code=sch.sub_component_code and c.crop_item_code=sch.crop_item_code and c.year_code=sch.year_code Inner Join Location as l on l.state_code=bm.state_code and l.district_code=bm.district_code and l.mandal_code=bm.mandal_code and l.panchayat_code=bm.panchayat_code and l.village_code=bm.village_code Inner Join Location as ll on ll.state_code=sch.ll_state_code and ll.district_code=sch.ll_district_code and ll.mandal_code=sch.ll_mandal_code and ll.panchayat_code=sch.ll_panchayat_code and ll.village_code=sch.ll_village_code where bm.appl_reg_no ='" + appl_reg_no + "'", cons);
+
+            cons.Open();
+            SqlDataReader dr = cmd.ExecuteReader();
+            while (dr.Read())
+            {
+                beneficiaryData beneficiary = new beneficiaryData
+                {
+                    appl_reg_no = dr["appl_reg_no"].ToString(),
+                    applicant_name = dr["applicant_name"].ToString(),
+                    swdh_name = dr["swdh_name"].ToString(),
+                    ellection_no = dr["Ellection_no"].ToString(),
+                    component_type_name = dr["component_type_name"].ToString(),
+                    component_name = dr["component_name"].ToString(),
+                    sub_component_name = dr["sub_component_name"].ToString(),
+                    crop_item_name = dr["crop_item_name"].ToString(),
+                    land_area = dr["land_area"].ToString(),
+                    survey_no = dr["survey_no"].ToString(),
+                    street_location = dr["street_location"].ToString(),
+                    state_name = dr["state_name"].ToString(),
+                    district_name = dr["district_name"].ToString(),
+                    mandal_name = dr["mandal_name"].ToString(),
+                    panchayat_name = dr["panchayat_name"].ToString(),
+                    village_name = dr["village_name"].ToString(),
+                    bank_name = dr["bank_name"].ToString(),
+                    branch_name = dr["branch_name"].ToString(),
+                    land_area_own = dr["land_area_own"].ToString(),
+                    ll_state_code = dr["sll"].ToString(),
+                    ll_district_code = dr["dll"].ToString(),
+                    ll_mandal_code = dr["mll"].ToString(),
+                    ll_panchayat_code = dr["pll"].ToString(),
+                    ll_village_code = dr["vll"].ToString(),
+                    category_code = dr["category_code"].ToString(),
+                    caste_code = dr["caste_code"].ToString(),
+                    appl_type = dr["appl_type"].ToString(),
+                    status= dr["status"].ToString()
+                };
+                lstbendata.Add(beneficiary);
+            }
+
+            return lstbendata;
+        }
+
+
+
+        private string tablenames(string regno,string year)
+        {
+
+            string stname, yearcd, statecd, distcd;
+
+            yearcd = (((DateTime.Now.Month <= 3 ? DateTime.Now.Year - 1 : DateTime.Now.Year) % 100)).ToString();
+            statecd = regno.Substring(3, 2);
+            distcd = regno.Substring(5, 2);
+
+            int yr1 = Convert.ToInt32(yearcd);
+            int yr2 = yr1 + 1;
+
+            if (statecd == "02")
+            {
+                stname = "UIHis";
+            }
+            else
+            {
+                stname = "UIHis";
+            }
+
+
+            year = Convert.ToString(yr1) + Convert.ToString(yr2);
+
+            return stname + "_bm" + year ;
+        }
+
+
+  private string tablenamesch(string state, string district, string year)
+  {
+      string stname, yearcd, statecd, distcd;
+      statecd = state;
+      distcd = district;
+      year = (((DateTime.Now.Month <= 3 ? DateTime.Now.Year - 1 : DateTime.Now.Year) % 100)).ToString();
+      yearcd = year + (Convert.ToInt32(year) + 1).ToString();
+
+      if (statecd == "02")
+      {
+          stname = "UIHis";
+      }
+      else
+      {
+          stname = "UIHis";
+      }
+
+
+      return stname + "_Sch" + yearcd ;
+  }
+

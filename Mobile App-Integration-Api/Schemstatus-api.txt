@@ -1,0 +1,25 @@
+
+        [HttpGet]
+        [Route("[action]")]
+        public IEnumerable<beneficiaryData> getbeneficiarydetailsmob(string kon, string mobileno,string year)
+        {
+            ConnectionOpen(kon);
+            List<beneficiaryData> lstbendata = new List<beneficiaryData>();
+            string tablename = tablenames(mobileno, year);
+
+            SqlCommand cmd = new SqlCommand("select applicant_name,swdh_name,Ellection_no,Aadhaar_no,Uniqueid2,appl_reg_no  from " + tablename + " where mobile_no ='" + mobileno + "'", cons);
+            cons.Open();
+            SqlDataReader dr = cmd.ExecuteReader();
+            while (dr.Read())
+            {
+                beneficiaryData beneficiary = new beneficiaryData();
+                beneficiary.appl_reg_no = dr["appl_reg_no"].ToString();
+                beneficiary.applicant_name = dr["applicant_name"].ToString();
+                beneficiary.swdh_name = dr["swdh_name"].ToString();
+                beneficiary.ellection_no = dr["ellection_no"].ToString();
+                beneficiary.aadhaar_no = dr["aadhaar_no"].ToString();
+                beneficiary.mfmb = dr["Uniqueid2"].ToString();
+                lstbendata.Add(beneficiary);
+            }
+            return lstbendata;
+        }
